@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block titulo %}Picantería Poza Honda{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {% if sesion.get('usuario_id') %}
+  <div class="topbar">
+    <div class="marca">
+      <span class="marca-sello">PH</span>
+      Picantería Poza Honda
+    </div>
+    <div class="usuario">
+      <span>{{ sesion.get('nombre_completo') }}</span>
+      <span class="rol-badge">{{ sesion.get('rol') }}</span>
+      {% if sesion.get('rol') in ['mesero','mesero_cajero','dueno'] %}
+        <a href="{{ url_for('mesero.mesas') }}">🍽️ Mesas</a>
+      {% endif %}
+      {% if sesion.get('rol') in ['cocina','dueno'] %}
+        <a href="{{ url_for('cocina.pantalla') }}">🔥 Cocina</a>
+      {% endif %}
+      {% if sesion.get('rol') in ['cajero','mesero_cajero','dueno'] %}
+        <a href="{{ url_for('cajero.panel') }}">💵 Caja</a>
+      {% endif %}
+      {% if sesion.get('rol') == 'dueno' %}
+        <a href="{{ url_for('dueno.dashboard') }}">📊 Panel</a>
+      {% endif %}
+      <form action="{{ url_for('auth.logout') }}" method="get" style="display:inline;">
+        <button class="salir" type="submit">Salir</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="contenedor">
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% if mensajes %}
+        {% for categoria, mensaje in mensajes %}
+          <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block contenido %}{% endblock %}
+  </div>
+</body>
+</html>

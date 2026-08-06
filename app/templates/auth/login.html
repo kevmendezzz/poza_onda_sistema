@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingresar - Picantería Poza Honda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-panel">
+      <div class="login-hero">
+        <img src="{{ url_for('static', filename='img/encebollado.png') }}" alt="Encebollado - Picantería Poza Honda">
+        <div class="login-hero-caption">
+          <strong><span class="punto"></span> Picantería Poza Honda</strong>
+          <span class="tagline">De la olla a la mesa, sin comandas perdidas.</span>
+        </div>
+      </div>
+      <div class="login-card">
+        <h1>Picantería Poza Honda</h1>
+        <p class="tag">Sistema de comandas digitales del restaurante</p>
+
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+          {% if mensajes %}
+            {% for categoria, mensaje in mensajes %}
+              <div class="flash flash-{{ categoria }}">{{ mensaje }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="post">
+          <label>Usuario</label>
+          <input type="text" name="usuario" autofocus required>
+          <label>Contraseña</label>
+          <input type="password" name="password" required>
+          <button type="submit">Ingresar</button>
+        </form>
+
+        <div class="demo-creds">
+          <strong>Usuarios de demostración</strong><br>
+          Mesero: mesero1 / mesero123<br>
+          Cocina: cocina1 / cocina123<br>
+          Caja: caja1 / caja123<br>
+          Dueño: admin / admin123
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

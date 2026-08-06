@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Mis pedidos{% endblock %}
+{% block contenido %}
+  <h1>Mis pedidos activos</h1>
+  <p class="subtitulo">Pedidos que has abierto y siguen en curso.</p>
+
+  {% if pedidos %}
+    <table class="simple">
+      <thead><tr><th>Mesa</th><th>Estado</th><th>Total</th><th>Hora</th><th></th></tr></thead>
+      <tbody>
+        {% for p in pedidos %}
+          <tr>
+            <td>Mesa {{ p.mesa_numero }}</td>
+            <td><span class="estado-pill estado-{{ p.estado }}">{{ p.estado.replace('_',' ') }}</span></td>
+            <td class="precio-mono">${{ "%.2f"|format(p.total) }}</td>
+            <td>{{ p.hora }}</td>
+            <td><a href="{{ url_for('mesero.comanda', pedido_id=p.id) }}" class="btn btn-secundario btn-sm">Ver</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio-nota">No tienes pedidos activos en este momento. Abre una mesa en el salón para empezar.</p>
+  {% endif %}
+
+  <div class="mt-20">
+    <a href="{{ url_for('mesero.mesas') }}" class="btn btn-secundario">← Volver al salón</a>
+  </div>
+{% endblock %}

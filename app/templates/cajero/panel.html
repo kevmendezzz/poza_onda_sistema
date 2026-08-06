@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Caja{% endblock %}
+{% block contenido %}
+  <h1>💵 Caja</h1>
+  <p class="subtitulo">Pedidos listos o entregados, pendientes de cobro.</p>
+
+  {% if pedidos %}
+    <table class="simple">
+      <thead><tr><th>Mesa</th><th>Mesero</th><th>Estado</th><th>Total</th><th></th></tr></thead>
+      <tbody>
+        {% for p in pedidos %}
+          <tr>
+            <td>Mesa {{ p.mesa_numero }}</td>
+            <td>{{ p.mesero }}</td>
+            <td><span class="estado-pill estado-{{ p.estado }}">{{ p.estado.replace('_',' ') }}</span></td>
+            <td class="precio-mono">${{ "%.2f"|format(p.total) }}</td>
+            <td><a href="{{ url_for('cajero.detalle', pedido_id=p.id) }}" class="btn btn-primary btn-sm">Cobrar</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio-nota">No hay pedidos pendientes de cobro en este momento.</p>
+  {% endif %}
+{% endblock %}

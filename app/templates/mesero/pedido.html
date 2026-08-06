@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block titulo %}Mesa {{ pedido.mesa_numero }}{% endblock %}
+{% block contenido %}
+  <h1>Mesa {{ pedido.mesa_numero }}
+    <span class="estado-pill estado-{{ pedido.estado }}">{{ pedido.estado.replace('_',' ') }}</span>
+  </h1>
+  <p class="subtitulo">Pedido #{{ pedido.id }} — Mesero: {{ pedido.mesero }}</p>
+
+  <div class="comanda-layout">
+    <div class="tarjeta">
+      <h2>🍲 Menú</h2>
+      {% for tipo, productos in menu_agrupado.items() %}
+        <div class="tipo-grupo">
+          <h3>{{ tipo }}</h3>
+          {% for p in productos %}
+            <div class="producto-fila">
+              <div class="info">
+                <div class="nombre">{{ p.nombre }}</div>
+                <div class="precio">${{ "%.2f"|format(p.precio) }}</div>
+              </div>
+              <form method="post" action="{{ url_for('mesero.agregar_producto', pedido_id=pedido.id) }}">
+                <input type="hidden" name="producto_id" value="{{ p.id }}">
+                <input type="number" name="cantidad" value="1" min="1">
+                <input type="text" name="observaciones" placeholder="nota (opcional)">
+                <button type="submit" class="btn btn-primary btn-sm">Agregar</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="ficha">
+      <h2>🧾 Comanda actual</h2>
+      {% if items %}
+        {% for item in items %}
+          <div class="item-linea">
+            <div>
+              <span class="cantidad">{{ item.cantidad }}x</span>{{ item.producto_nombre }}
+              {% if item.observaciones %}<div class="obs">"{{ item.observaciones }}"</div>{% endif %}
+            </div>
+            <div>
+              <span>${{ "%.2f"|format(item.subtotal) }}</span>
+              {% if pedido.estado not in ['pagado','cancelado'] %}
+                <form method="post" action="{{ url_for('mesero.quitar_item', pedido_id=pedido.id, item_id=item.id) }}">
+                  <button type="submit" class="btn btn-secundario btn-sm">Quitar</button>
+                </form>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+        <div class="total-linea"><span>Total</span><span>${{ "%.2f"|format(pedido.total) }}</span></div>
+      {% else %}
+        <p class="vacio-nota">Aún no has agregado productos. Elige del menú a la izquierda.</p>
+      {% endif %}
+
+      <div class="flex-row mt-20">
+        {% if pedido.estado not in ['pagado','cancelado'] %}
+          <form method="post" action="{{ url_for('mesero.enviar', pedido_id=pedido.id) }}">
+            <button type="submit" class="btn btn-primary">🔥 Enviar a cocina</button>
+          </form>
+          <form method="post" action="{{ url_for('mesero.cancelar', pedido_id=pedido.id) }}"
+                onsubmit="return confirm('¿Cancelar este pedido?');">
+            <button type="submit" class="btn btn-rojo">Cancelar pedido</button>
+          </form>
+        {% endif %}
+        <a href="{{ url_for('mesero.mesas') }}" class="btn btn-secundario">← Volver al salón</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

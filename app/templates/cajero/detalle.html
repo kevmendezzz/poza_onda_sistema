@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Cobrar pedido{% endblock %}
+{% block contenido %}
+  <h1>Mesa {{ pedido.mesa_numero }} — Pedido #{{ pedido.id }}
+    <span class="estado-pill estado-{{ pedido.estado }}">{{ pedido.estado.replace('_',' ') }}</span>
+  </h1>
+  <p class="subtitulo">Mesero: {{ pedido.mesero }}</p>
+
+  <div class="ficha" style="max-width:520px;">
+    {% for item in items %}
+      <div class="item-linea">
+        <div><span class="cantidad">{{ item.cantidad }}x</span>{{ item.producto_nombre }}</div>
+        <span>${{ "%.2f"|format(item.subtotal) }}</span>
+      </div>
+    {% endfor %}
+    <div class="total-linea"><span>Total</span><span>${{ "%.2f"|format(pedido.total) }}</span></div>
+
+    <div class="flex-col mt-24">
+      {% if pedido.estado == 'listo' %}
+        <form method="post" action="{{ url_for('cajero.entregar', pedido_id=pedido.id) }}">
+          <button type="submit" class="btn btn-secundario" style="width:100%;">🍽️ Marcar como entregado</button>
+        </form>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('cajero.cobrar', pedido_id=pedido.id) }}"
+            style="display:flex; gap:10px; align-items:center;">
+        <select name="forma_pago" style="flex:1; padding:10px; border-radius:9px; border:1px solid var(--borde); font-family:inherit;">
+          <option value="efectivo">💵 Efectivo</option>
+          <option value="tarjeta">💳 Tarjeta</option>
+          <option value="transferencia">🏦 Transferencia</option>
+        </select>
+        <button type="submit" class="btn btn-verde">Cobrar</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="mt-20">
+    <a href="{{ url_for('cajero.panel') }}" class="btn btn-secundario">← Volver a caja</a>
+  </div>
+{% endblock %}

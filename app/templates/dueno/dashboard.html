@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Panel del dueño{% endblock %}
+{% block contenido %}
+  <h1>📊 Panel general</h1>
+  <p class="subtitulo">Resumen del día y estado del salón.</p>
+
+  <div class="grid-cards">
+    <div class="stat-card">
+      <div class="valor">{{ resumen.totales.pedidos }}</div>
+      <div class="etiqueta">Pedidos cobrados hoy</div>
+    </div>
+    <div class="stat-card">
+      <div class="valor">${{ "%.2f"|format(resumen.totales.ingresos) }}</div>
+      <div class="etiqueta">Ingresos de hoy</div>
+    </div>
+    <div class="stat-card">
+      <div class="valor">{{ mesas|selectattr('estado','equalto','ocupada')|list|length }}/{{ mesas|length }}</div>
+      <div class="etiqueta">Mesas ocupadas</div>
+    </div>
+  </div>
+
+  <h2>🏆 Productos más vendidos hoy</h2>
+  {% if resumen.top_productos %}
+    <table class="simple">
+      <thead><tr><th>Producto</th><th>Cantidad vendida</th></tr></thead>
+      <tbody>
+        {% for prod in resumen.top_productos %}
+          <tr><td>{{ prod.nombre }}</td><td>{{ prod.cantidad }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="vacio-nota">Aún no hay ventas registradas hoy.</p>
+  {% endif %}
+
+  <div class="flex-row mt-24">
+    <a href="{{ url_for('dueno.productos') }}" class="btn btn-secundario">🍲 Gestionar menú</a>
+    <a href="{{ url_for('mesero.mesas') }}" class="btn btn-secundario">🍽️ Ver salón</a>
+    <a href="{{ url_for('cocina.pantalla') }}" class="btn btn-secundario">🔥 Ver cocina</a>
+  </div>
+{% endblock %}

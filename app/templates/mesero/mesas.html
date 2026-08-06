@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Mesas{% endblock %}
+{% block contenido %}
+  <h1>Salón</h1>
+  <p class="subtitulo">Toca una mesa para abrir o continuar su comanda.</p>
+
+  <div class="mb-18">
+    <a href="{{ url_for('mesero.mis_pedidos') }}" class="btn btn-secundario btn-sm">📋 Mis pedidos activos</a>
+  </div>
+
+  <div class="mesas-grid">
+    {% for mesa in mesas %}
+      <form method="post" action="{{ url_for('mesero.abrir_mesa', mesa_id=mesa.id) }}">
+        <button type="submit" class="mesa-card mesa-{{ mesa.estado }}" style="width:100%;">
+          <div class="etiqueta-mesa">Mesa</div>
+          <div class="numero">{{ mesa.numero }}</div>
+          <div class="estado">{{ mesa.estado }}</div>
+        </button>
+      </form>
+    {% endfor %}
+  </div>
+{% endblock %}

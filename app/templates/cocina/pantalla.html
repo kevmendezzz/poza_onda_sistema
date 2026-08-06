@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block titulo %}Pantalla de Cocina{% endblock %}
+{% block contenido %}
+  <div class="cocina-kiosk">
+    <div class="cocina-header">
+      <div>
+        <h1>🔥 Pantalla de Cocina</h1>
+        <p class="subtitulo">Se actualiza sola cada {{ poll_segundos }} segundos. No hace falta recargar.</p>
+      </div>
+      <span id="reloj"></span>
+    </div>
+
+    <div id="cocina-grid" class="cocina-grid">
+      <div class="comanda-vacio">Cargando comandas...</div>
+    </div>
+  </div>
+
+  <script>
+    const POLL_MS = {{ poll_segundos }} * 1000;
+    const grid = document.getElementById("cocina-grid");
+    const reloj = document.getElementById("reloj");
+
+    function actualizarReloj() {
+      reloj.textContent = new Date().toLocaleTimeString('es-EC');
+    }
+    setInterval(actualizarReloj, 1000);
+    actualizarReloj();
+
+    function pintar(pedidos) {
+      if (!pedidos.length) {
+        grid.innerHTML = '<div class="comanda-vacio">✅ No hay comandas pendientes. Todo al día.</div>';
+        return;
+      }
+      grid.innerHTML = pedidos.map(p => {
+        const items = p.items.map(it =>
+          `<li><strong>${it.cantidad}x</strong> ${it.producto_nombre}${it.observaciones ? ' — <em>"' + it.observaciones + '"</em>' : ''}</li>`
+        ).join("");
+        const esEnviado = p.estado === "enviado";
+        const boton = esEnviado
+          ? `<button class="btn btn-primary btn-sm" onclick="avanzar(${p.id})">👨‍🍳 Tomar pedido</button>`
+          : `<button class="btn btn-verde btn-sm" onclick="avanzar(${p.id})">✅ Marcar listo</button>`;
+        return `
+          <div class="comanda-card ${p.estado}">
+            <div class="cab">
+              <span class="mesa-tag">Mesa ${p.mesa_numero ?? '-'}</span>
+              <span class="estado-pill estado-${p.estado}">${p.estado.replace('_',' ')}</span>
+            </div>
+            <div class="hora">#${p.id} · ${p.creado_en} · ${p.mesero ?? '-'}</div>
+            <ul>${items}</ul>
+            ${boton}
+          </div>`;
+      }).join("");
+    }
+
+    async function cargar() {
+      try {
+        const resp = await fetch("{{ url_for('cocina.api_pedidos') }}");
+        const data = await resp.json();
+        pintar(data);
+      } catch (e) {
+        console.error("Error cargando comandas", e);
+      }
+    }
+
+    async function avanzar(pedidoId) {
+      try {
+        const resp = await fetch(`/cocina/api/pedido/${pedidoId}/avanzar`, { method: "POST" });
+        const data = await resp.json();
+        if (!data.ok) alert(data.error || "No se pudo actualizar el pedido");
+      } catch (e) {
+        alert("Error de conexión con el servidor");
+      }
+      cargar();
+    }
+
+    cargar();
+    setInterval(cargar, POLL_MS);
+  </script>
+{% endblock %}
